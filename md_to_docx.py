@@ -40,31 +40,36 @@ def set_run_font(
     rFonts.set(qn("w:eastAsia"), cn_font)
 
 
+def init_zero_spacing(p, line_spacing: float = 1.5) -> None:
+    """清除段前段后多余空白，严格统一行距。"""
+    pf = p.paragraph_format
+    pf.space_before = Pt(0)
+    pf.space_after = Pt(0)
+    pf.line_spacing = line_spacing
+
+
 def add_page_number_footer(section) -> None:
     """在页面底端居中插入普通数字页码（Word PAGE 域代码）。"""
     footer = section.footer
     p = footer.paragraphs[0]
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    init_zero_spacing(p, line_spacing=1.0)
 
     run_pre = p.add_run()
     set_run_font(run_pre, cn_font="仿宋", en_font="Times New Roman", size_pt=10.5)
-    fldChar1 = parse_xml(r'<w:fldChar %s w:fldCharType="begin"/>' % nsdecls("w"))
-    run_pre._r.append(fldChar1)
+    run_pre._r.append(parse_xml(r'<w:fldChar %s w:fldCharType="begin"/>' % nsdecls("w")))
 
     run_instr = p.add_run()
     set_run_font(run_instr, cn_font="仿宋", en_font="Times New Roman", size_pt=10.5)
-    instrText = parse_xml(r'<w:instrText %s xml:space="preserve"> PAGE </w:instrText>' % nsdecls("w"))
-    run_instr._r.append(instrText)
+    run_instr._r.append(parse_xml(r'<w:instrText %s xml:space="preserve"> PAGE </w:instrText>' % nsdecls("w")))
 
     run_sep = p.add_run()
     set_run_font(run_sep, cn_font="仿宋", en_font="Times New Roman", size_pt=10.5)
-    fldChar2 = parse_xml(r'<w:fldChar %s w:fldCharType="separate"/>' % nsdecls("w"))
-    run_sep._r.append(fldChar2)
+    run_sep._r.append(parse_xml(r'<w:fldChar %s w:fldCharType="separate"/>' % nsdecls("w")))
 
     run_end = p.add_run()
     set_run_font(run_end, cn_font="仿宋", en_font="Times New Roman", size_pt=10.5)
-    fldChar3 = parse_xml(r'<w:fldChar %s w:fldCharType="end"/>' % nsdecls("w"))
-    run_end._r.append(fldChar3)
+    run_end._r.append(parse_xml(r'<w:fldChar %s w:fldCharType="end"/>' % nsdecls("w")))
 
 
 def clean_markdown_artifacts(text: str) -> str:
@@ -100,7 +105,6 @@ def add_formatted_runs(
             continue
 
         if enable_superscript_citations:
-            # 将文内 [1] 或 [1][2] 拆出并设为右上角上标
             parts = re.split(r"(\[\d+\])", content)
             for part in parts:
                 if not part:
@@ -120,22 +124,29 @@ def add_formatted_runs(
             set_run_font(run, cn_font=cn_font, en_font=en_font, size_pt=size_pt, bold=is_bold)
 
 
-def set_cell_border_and_style(cell, top=None, bottom=None, bg_color: Optional[str] = None) -> None:
-    """配置三线表单元格的上下边框与可选底色。"""
+def set_full_black_table_borders(table) -> None:
+    """设置整张表格为全框黑色实线（杜绝 Word 虚线网格）。"""
+    tblPr = table._tbl.tblPr
+    tblBorders = tblPr.find(qn("w:tblBorders"))
+    if tblBorders is not None:
+        tblPr.remove(tblBorders)
+    borders_xml = parse_xml(
+        f'<w:tblBorders {nsdecls("w")}>'
+        '<w:top w:val="single" w:sz="8" w:space="0" w:color="000000"/>'
+        '<w:bottom w:val="single" w:sz="8" w:space="0" w:color="000000"/>'
+        '<w:left w:val="single" w:sz="8" w:space="0" w:color="000000"/>'
+        '<w:right w:val="single" w:sz="8" w:space="0" w:color="000000"/>'
+        '<w:insideH w:val="single" w:sz="4" w:space="0" w:color="000000"/>'
+        '<w:insideV w:val="single" w:sz="4" w:space="0" w:color="000000"/>'
+        '</w:tblBorders>'
+    )
+    tblPr.append(borders_xml)
+
+
+def set_cell_shading(cell, fill_hex: str) -> None:
+    """设置单元格背景填充色。"""
     tcPr = cell._tc.get_or_add_tcPr()
-    tcBorders = parse_xml(f'<w:tcBorders {nsdecls("w")}/>')
-    for b_name, b_val in [("top", top), ("bottom", bottom), ("left", None), ("right", None)]:
-        if b_val:
-            b_xml = parse_xml(
-                f'<w:{b_name} {nsdecls("w")} w:val="{b_val.get("val", "single")}" '
-                f'w:sz="{b_val.get("sz", "6")}" w:space="0" w:color="{b_val.get("color", "000000")}"/>'
-            )
-            tcBorders.append(b_xml)
-        else:
-            tcBorders.append(parse_xml(f'<w:{b_name} {nsdecls("w")} w:val="none"/>'))
-    tcPr.append(tcBorders)
-    if bg_color:
-        tcPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:fill="{bg_color}"/>'))
+    tcPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:fill="{fill_hex}"/>'))
 
 
 def parse_markdown_table(lines: List[str], start_idx: int) -> Tuple[List[List[str]], int]:
@@ -157,16 +168,14 @@ def parse_markdown_table(lines: List[str], start_idx: int) -> Tuple[List[List[st
     return raw_rows, idx
 
 
-def render_three_line_table(doc: docx.Document, rows_data: List[List[str]]) -> None:
-    """按官方规定渲染三线表：表头小4号(12pt)仿宋加粗，表内小4号(12pt)仿宋。"""
+def render_black_grid_table(doc: docx.Document, rows_data: List[List[str]]) -> None:
+    """按官方规定渲染全黑实线表格：表头小4号(12pt)仿宋加粗，表内小4号(12pt)仿宋。"""
     if not rows_data:
         return
     num_cols = max(len(r) for r in rows_data)
     table = doc.add_table(rows=len(rows_data), cols=num_cols)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
-
-    thick_border = {"val": "single", "sz": "12", "color": "000000"}
-    thin_border = {"val": "single", "sz": "6", "color": "000000"}
+    set_full_black_table_borders(table)
 
     for r_idx, row_vals in enumerate(rows_data):
         row = table.rows[r_idx]
@@ -176,21 +185,16 @@ def render_three_line_table(doc: docx.Document, rows_data: List[List[str]]) -> N
             cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
             cell.text = ""
             p = cell.paragraphs[0]
+            init_zero_spacing(p, line_spacing=1.15)
             p.paragraph_format.space_before = Pt(2)
             p.paragraph_format.space_after = Pt(2)
-            p.paragraph_format.line_spacing = 1.15
             if r_idx == 0:
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 add_formatted_runs(p, val, cn_font="仿宋", en_font="Times New Roman", size_pt=12.0, base_bold=True, enable_superscript_citations=False)
-                set_cell_border_and_style(cell, top=thick_border, bottom=thin_border, bg_color="F5F5F5")
-            elif r_idx == len(rows_data) - 1:
-                p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-                add_formatted_runs(p, val, cn_font="仿宋", en_font="Times New Roman", size_pt=12.0, base_bold=False, enable_superscript_citations=False)
-                set_cell_border_and_style(cell, bottom=thick_border)
+                set_cell_shading(cell, "F2F2F2")
             else:
                 p.alignment = WD_ALIGN_PARAGRAPH.LEFT
                 add_formatted_runs(p, val, cn_font="仿宋", en_font="Times New Roman", size_pt=12.0, base_bold=False, enable_superscript_citations=False)
-                set_cell_border_and_style(cell)
 
 
 def resolve_image_path(img_ref: str, md_dir: Path) -> Optional[Path]:
@@ -210,9 +214,10 @@ def resolve_image_path(img_ref: str, md_dir: Path) -> Optional[Path]:
     return None
 
 
-def add_blank_line(doc: docx.Document, size_pt: float = 16.0) -> None:
-    """插入标准空行。"""
+def add_blank_line(doc: docx.Document, size_pt: float = 16.0, line_spacing: float = 1.5) -> None:
+    """插入严格 0 段距的标准空行。"""
     p = doc.add_paragraph()
+    init_zero_spacing(p, line_spacing=line_spacing)
     run = p.add_run("")
     set_run_font(run, cn_font="仿宋", en_font="Times New Roman", size_pt=size_pt)
 
@@ -235,9 +240,13 @@ def convert_md_to_docx(md_path: Path, out_path: Path) -> None:
     sec.footer_distance = Cm(1.75)
     add_page_number_footer(sec)
 
+    # 清除 Normal 样式默认段后距，全局锁定 1.5 倍行距
     normal_style = doc.styles["Normal"]
     normal_style.font.name = "Times New Roman"
     normal_style.font.size = Pt(16)
+    normal_style.paragraph_format.space_before = Pt(0)
+    normal_style.paragraph_format.space_after = Pt(0)
+    normal_style.paragraph_format.line_spacing = 1.5
 
     i = 0
     title_emitted = False
@@ -252,7 +261,7 @@ def convert_md_to_docx(md_path: Path, out_path: Path) -> None:
         # 1. Markdown 表格块
         if line.startswith("|") and line.endswith("|"):
             table_rows, next_idx = parse_markdown_table(lines, i)
-            render_three_line_table(doc, table_rows)
+            render_black_grid_table(doc, table_rows)
             i = next_idx
             continue
 
@@ -273,7 +282,7 @@ def convert_md_to_docx(md_path: Path, out_path: Path) -> None:
             formula_text = " ".join(f for f in formula_lines if f)
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            p.paragraph_format.line_spacing = 1.5
+            init_zero_spacing(p, line_spacing=1.5)
             run = p.add_run(formula_text)
             set_run_font(run, cn_font="仿宋", en_font="Times New Roman", size_pt=14.0)
             i += 1
@@ -287,11 +296,12 @@ def convert_md_to_docx(md_path: Path, out_path: Path) -> None:
             if resolved:
                 p_img = doc.add_paragraph()
                 p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                init_zero_spacing(p_img, line_spacing=1.0)
                 p_img.add_run().add_picture(str(resolved), width=Cm(14.0))
                 if alt_text:
                     p_cap = doc.add_paragraph()
                     p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                    p_cap.paragraph_format.line_spacing = 1.5
+                    init_zero_spacing(p_cap, line_spacing=1.5)
                     add_formatted_runs(p_cap, clean_markdown_artifacts(alt_text), cn_font="仿宋", en_font="Times New Roman", size_pt=14.0, base_bold=True, enable_superscript_citations=False)
             i += 1
             continue
@@ -300,9 +310,11 @@ def convert_md_to_docx(md_path: Path, out_path: Path) -> None:
 
         # 4. 主标题：顶部空一行，2号(22pt)方正小标宋简体，居中，固定行距 35 磅，下方空一行
         if not title_emitted:
-            add_blank_line(doc, size_pt=16.0)
+            add_blank_line(doc, size_pt=16.0, line_spacing=1.0)
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p.paragraph_format.space_before = Pt(0)
+            p.paragraph_format.space_after = Pt(0)
             p.paragraph_format.line_spacing_rule = WD_LINE_SPACING.EXACTLY
             p.paragraph_format.line_spacing = Pt(35)
             add_formatted_runs(p, clean_line, cn_font="方正小标宋简体", en_font="Times New Roman", size_pt=22.0, base_bold=False, enable_superscript_citations=False)
@@ -311,25 +323,29 @@ def convert_md_to_docx(md_path: Path, out_path: Path) -> None:
             if i < len(lines) and lines[i].strip().startswith("——"):
                 sub_p = doc.add_paragraph()
                 sub_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                sub_p.paragraph_format.space_before = Pt(0)
+                sub_p.paragraph_format.space_after = Pt(0)
                 sub_p.paragraph_format.line_spacing_rule = WD_LINE_SPACING.EXACTLY
                 sub_p.paragraph_format.line_spacing = Pt(35)
                 add_formatted_runs(sub_p, clean_markdown_artifacts(lines[i].strip()), cn_font="方正小标宋简体", en_font="Times New Roman", size_pt=22.0, base_bold=False, enable_superscript_citations=False)
                 i += 1
-            add_blank_line(doc, size_pt=16.0)
+            add_blank_line(doc, size_pt=16.0, line_spacing=1.0)
             continue
 
         # 5. 摘要：3号(16pt)楷体加粗前缀，3号楷体正文，1.5倍行距，首行缩进2字符，下方空一行
         if re.match(r"^摘\s*要[：:]", clean_line):
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+            init_zero_spacing(p, line_spacing=1.5)
             p.paragraph_format.first_line_indent = Pt(32)
-            p.paragraph_format.line_spacing = 1.5
             parts = re.split(r"([：:])", clean_line, maxsplit=1)
             prefix = "摘  要："
             body = parts[2].strip() if len(parts) > 2 else ""
+            if len(body) > 290:
+                print(f"[WARNING] 摘要正文长度为 {len(body)} 字，建议控制在 260 字以内以确保摘要与关键词稳居第一页！", file=sys.stderr)
             add_formatted_runs(p, prefix, cn_font="楷体", en_font="Times New Roman", size_pt=16.0, base_bold=True, enable_superscript_citations=False)
             add_formatted_runs(p, body, cn_font="楷体", en_font="Times New Roman", size_pt=16.0, base_bold=False, enable_superscript_citations=False)
-            add_blank_line(doc, size_pt=16.0)
+            add_blank_line(doc, size_pt=16.0, line_spacing=1.0)
             i += 1
             continue
 
@@ -337,24 +353,24 @@ def convert_md_to_docx(md_path: Path, out_path: Path) -> None:
         if re.match(r"^关键词[：:]", clean_line):
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            init_zero_spacing(p, line_spacing=1.5)
             p.paragraph_format.first_line_indent = Pt(32)
-            p.paragraph_format.line_spacing = 1.5
             parts = re.split(r"([：:])", clean_line, maxsplit=1)
             prefix = "关键词："
             body = parts[2].strip() if len(parts) > 2 else ""
             add_formatted_runs(p, prefix, cn_font="楷体", en_font="Times New Roman", size_pt=16.0, base_bold=True, enable_superscript_citations=False)
             add_formatted_runs(p, body, cn_font="楷体", en_font="Times New Roman", size_pt=16.0, base_bold=False, enable_superscript_citations=False)
-            add_blank_line(doc, size_pt=16.0)
+            add_blank_line(doc, size_pt=16.0, line_spacing=1.0)
             i += 1
             continue
 
-        # 7. 参考文献区块：与前文空一行，黑体3号(16pt)居左；条目3号(16pt)仿宋+TNR，序号后无多余空格
+        # 7. 参考文献区块：强制另起一页，黑体3号(16pt)居左；条目3号(16pt)仿宋+TNR，序号后无多余空格
         if re.match(r"^参考文献[：:]?$", clean_line):
             in_references = True
-            add_blank_line(doc, size_pt=16.0)
+            doc.add_page_break()
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-            p.paragraph_format.line_spacing = 1.5
+            init_zero_spacing(p, line_spacing=1.5)
             add_formatted_runs(p, "参考文献：", cn_font="黑体", en_font="Times New Roman", size_pt=16.0, base_bold=False, enable_superscript_citations=False)
             i += 1
             continue
@@ -363,37 +379,37 @@ def convert_md_to_docx(md_path: Path, out_path: Path) -> None:
             ref_line = re.sub(r"^(\[\d+\])\s+", r"\1", clean_line)
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-            p.paragraph_format.line_spacing = 1.5
+            init_zero_spacing(p, line_spacing=1.5)
             add_formatted_runs(p, ref_line, cn_font="仿宋", en_font="Times New Roman", size_pt=16.0, base_bold=False, enable_superscript_citations=False)
             i += 1
             continue
 
-        # 8. 一级标题：3号黑体，左空二字，1.5倍行距
+        # 8. 一级标题：3号黑体，左空二字，严格1.5倍行距且无额外段距
         if re.match(r"^[一二三四五六七八九十]+、", clean_line):
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            init_zero_spacing(p, line_spacing=1.5)
             p.paragraph_format.first_line_indent = Pt(32)
-            p.paragraph_format.line_spacing = 1.5
             add_formatted_runs(p, clean_line.replace("**", ""), cn_font="黑体", en_font="Times New Roman", size_pt=16.0, base_bold=False, enable_superscript_citations=False)
             i += 1
             continue
 
-        # 9. 二级标题：3号楷体，左空二字，1.5倍行距
+        # 9. 二级标题：3号楷体，左空二字，严格1.5倍行距且无额外段距
         if re.match(r"^（[一二三四五六七八九十]+）", clean_line):
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            init_zero_spacing(p, line_spacing=1.5)
             p.paragraph_format.first_line_indent = Pt(32)
-            p.paragraph_format.line_spacing = 1.5
             add_formatted_runs(p, clean_line.replace("**", ""), cn_font="楷体", en_font="Times New Roman", size_pt=16.0, base_bold=False, enable_superscript_citations=False)
             i += 1
             continue
 
-        # 10. 三/四级标题：3号仿宋，左空二字，1.5倍行距
+        # 10. 三/四级标题：3号仿宋，左空二字，严格1.5倍行距
         if re.match(r"^(\d+\.\s+|（\d+）)", clean_line):
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            init_zero_spacing(p, line_spacing=1.5)
             p.paragraph_format.first_line_indent = Pt(32)
-            p.paragraph_format.line_spacing = 1.5
             add_formatted_runs(p, clean_line.replace("**", ""), cn_font="仿宋", en_font="Times New Roman", size_pt=16.0, base_bold=False, enable_superscript_citations=True)
             i += 1
             continue
@@ -402,7 +418,7 @@ def convert_md_to_docx(md_path: Path, out_path: Path) -> None:
         if re.match(r"^(\*\*)?表\s*\d+", clean_line) or re.match(r"^表\s*\d+", clean_line.replace("**", "")):
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            p.paragraph_format.line_spacing = 1.5
+            init_zero_spacing(p, line_spacing=1.5)
             add_formatted_runs(p, clean_line.replace("**", ""), cn_font="仿宋", en_font="Times New Roman", size_pt=14.0, base_bold=True, enable_superscript_citations=False)
             i += 1
             continue
@@ -410,7 +426,7 @@ def convert_md_to_docx(md_path: Path, out_path: Path) -> None:
         if re.match(r"^(\*\*)?图\s*\d+", clean_line) or re.match(r"^图\s*\d+", clean_line.replace("**", "")):
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            p.paragraph_format.line_spacing = 1.5
+            init_zero_spacing(p, line_spacing=1.5)
             add_formatted_runs(p, clean_line.replace("**", ""), cn_font="仿宋", en_font="Times New Roman", size_pt=14.0, base_bold=True, enable_superscript_citations=False)
             i += 1
             continue
@@ -419,7 +435,7 @@ def convert_md_to_docx(md_path: Path, out_path: Path) -> None:
         if re.match(r"^单位[：:]", clean_line):
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-            p.paragraph_format.line_spacing = 1.0
+            init_zero_spacing(p, line_spacing=1.0)
             add_formatted_runs(p, clean_line, cn_font="仿宋", en_font="Times New Roman", size_pt=10.5, base_bold=False, enable_superscript_citations=False)
             i += 1
             continue
@@ -428,16 +444,16 @@ def convert_md_to_docx(md_path: Path, out_path: Path) -> None:
         if clean_line.startswith("【数据来源：") or clean_line.startswith("数据来源：") or clean_line.startswith("注："):
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-            p.paragraph_format.line_spacing = 1.0
+            init_zero_spacing(p, line_spacing=1.0)
             add_formatted_runs(p, clean_line, cn_font="仿宋", en_font="Times New Roman", size_pt=10.5, base_bold=False, enable_superscript_citations=False)
             i += 1
             continue
 
-        # 14. 正文段落：3号(16pt)仿宋 + Times New Roman，首行缩进2字符，1.5倍行距，引注上标
+        # 14. 正文段落：3号(16pt)仿宋 + Times New Roman，首行缩进2字符，严格1.5倍行距，引注上标
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+        init_zero_spacing(p, line_spacing=1.5)
         p.paragraph_format.first_line_indent = Pt(32)
-        p.paragraph_format.line_spacing = 1.5
         add_formatted_runs(p, clean_line, cn_font="仿宋", en_font="Times New Roman", size_pt=16.0, base_bold=False, enable_superscript_citations=True)
         i += 1
 
