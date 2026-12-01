@@ -72,12 +72,27 @@ def add_page_number_footer(section) -> None:
     run_end._r.append(parse_xml(r'<w:fldChar %s w:fldCharType="end"/>' % nsdecls("w")))
 
 
+def normalize_chinese_quotes(text: str) -> str:
+    """将正文中的英文直双引号 "..." 与孤立直引号规范替换为中文全角引号 “...”。"""
+    # 成对直双引号替换
+    result = []
+    open_quote = True
+    for ch in text:
+        if ch == '"':
+            result.append("“" if open_quote else "”")
+            open_quote = not open_quote
+        else:
+            result.append(ch)
+    return "".join(result)
+
+
 def clean_markdown_artifacts(text: str) -> str:
-    """清理历史转码或编辑残留的星号碎片与不间断空格。"""
+    """清理历史转码或编辑残留的星号碎片、不间断空格并规范中文双引号。"""
     text = text.replace("\u00a0", " ")
     text = re.sub(r"\*{2,}", "**", text)
     if text.count("**") % 2 == 1:
         text = text.replace("**", "")
+    text = normalize_chinese_quotes(text)
     return text.strip()
 
 
@@ -169,7 +184,7 @@ def parse_markdown_table(lines: List[str], start_idx: int) -> Tuple[List[List[st
 
 
 def render_black_grid_table(doc: docx.Document, rows_data: List[List[str]]) -> None:
-    """按官方规定渲染全黑实线表格：表头小4号(12pt)仿宋加粗，表内小4号(12pt)仿宋。"""
+    """按官方规定渲染纯白底、全黑实线表格：表头小4号(12pt)仿宋加粗，表内小4号(12pt)仿宋。"""
     if not rows_data:
         return
     num_cols = max(len(r) for r in rows_data)
@@ -186,15 +201,16 @@ def render_black_grid_table(doc: docx.Document, rows_data: List[List[str]]) -> N
             cell.text = ""
             p = cell.paragraphs[0]
             init_zero_spacing(p, line_spacing=1.15)
-            p.paragraph_format.space_before = Pt(2)
-            p.paragraph_format.space_after = Pt(2)
+            p.paragraph_format.space_before = Pt(3)
+            p.paragraph_format.space_after = Pt(3)
             if r_idx == 0:
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 add_formatted_runs(p, val, cn_font="仿宋", en_font="Times New Roman", size_pt=12.0, base_bold=True, enable_superscript_citations=False)
-                set_cell_shading(cell, "F2F2F2")
             else:
                 p.alignment = WD_ALIGN_PARAGRAPH.LEFT
                 add_formatted_runs(p, val, cn_font="仿宋", en_font="Times New Roman", size_pt=12.0, base_bold=False, enable_superscript_citations=False)
+    # 表格与下方紧邻段落/标题之间增加缓冲空行，避免标题紧贴表框
+    add_blank_line(doc, size_pt=10.5, line_spacing=1.0)
 
 
 def resolve_image_path(img_ref: str, md_dir: Path) -> Optional[Path]:
@@ -349,7 +365,7 @@ def convert_md_to_docx(md_path: Path, out_path: Path) -> None:
             i += 1
             continue
 
-        # 6. 关键词：3号(16pt)楷体加粗前缀，3号楷体正文，1.5倍行距，首行缩进2字符，下方空一行
+        # 6. 关键词：3号(16pt)楷体加粗前缀，3号楷体正文，1.5倍行距，首行缩进2字符，随后正文另起一页
         if re.match(r"^关键词[：:]", clean_line):
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
@@ -360,7 +376,7 @@ def convert_md_to_docx(md_path: Path, out_path: Path) -> None:
             body = parts[2].strip() if len(parts) > 2 else ""
             add_formatted_runs(p, prefix, cn_font="楷体", en_font="Times New Roman", size_pt=16.0, base_bold=True, enable_superscript_citations=False)
             add_formatted_runs(p, body, cn_font="楷体", en_font="Times New Roman", size_pt=16.0, base_bold=False, enable_superscript_citations=False)
-            add_blank_line(doc, size_pt=16.0, line_spacing=1.0)
+            doc.add_page_break()
             i += 1
             continue
 
