@@ -1,0 +1,28 @@
+{
+  "skill_name": "4.4 Docx_Publisher",
+  "version": "1.0.0",
+  "description": "公文级 Word (.docx) 终稿出版与定向归档引擎。将 Obsidian 中定稿的 Markdown 论文（含三线表、数学公式与高清实证图表）严格按照研究所/智库公文终稿标准（A4、二号标题、三号仿宋/楷体/Times New Roman、首行缩进 2 字符）渲染导出为 .docx 文件，并归档至用户指定的工作交付目录。",
+  "dependencies": [
+    "4.3 Format_Standard.skill",
+    "md_to_docx.py"
+  ],
+  "activation_protocol": {
+    "pipeline_mode": "在流水线第四步 4.3 完成 Markdown 格式锁死后自动触发，将 {{root_path}}/第4步：写成论文/论文全文.md 导出为正式 .docx 文件并归档至 {{publish_path}}（默认为 /Users/scottsun/Desktop/工作）。",
+    "standalone_mode": "支持随时单独唤醒，将用户指定的任意 Obsidian Markdown 终稿文件按标准公文格式转化为 .docx 并保存至指定工作目录。"
+  },
+  "typography_specification": {
+    "page_setup": "A4 (21.0cm x 29.7cm)，上下页边距 2.54cm，左右页边距 3.17cm。",
+    "font_system": "中文正文使用三号（16pt）仿宋，一级标题使用三号黑体加粗，二级标题使用三号楷体，主标题使用二号（22pt）居中；所有西文、数字与半角标点强制映射为 Times New Roman。",
+    "paragraph_layout": "正文与摘要采用两端对齐，首行缩进 2 字符（32pt）。",
+    "tables_and_figures": "Markdown 表格自动清洗占位空行并渲染为标准学术三线表（五号 10.5pt）；图片按链接自动解析并居中嵌入。"
+  },
+  "execution_command": {
+    "script": "python3 md_to_docx.py \"<input_md_path>\" \"<output_docx_path>\"",
+    "default_output_directory": "/Users/scottsun/Desktop/工作",
+    "naming_convention": "优先提取 Markdown 首行主标题作为文件名（如 `《主标题》_终稿.docx` 或 `<主标题>.docx`），若目标文件已存在则提示或按时间戳/版本号区分。"
+  },
+  "guardrails": {
+    "source_immutability": "严禁篡改源 Markdown 文件中的任何正文内容或实证数值，仅执行确定性物理格式编译。",
+    "sandbox_awareness": "由于默认交付路径（如 /Users/scottsun/Desktop/工作）可能位于工作区沙盒之外，执行导出命令时若受限需按规范请求权限，确保文件真实落盘。"
+  }
+}
