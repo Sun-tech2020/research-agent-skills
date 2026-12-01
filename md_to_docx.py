@@ -22,9 +22,11 @@ def set_run_font(
     size_pt: float = 16.0,
     bold: bool = False,
     superscript: bool = False,
+    force_east_asia: bool = False,
 ) -> None:
     """设置 Run 的中英双轨字体、字号、加粗与上标属性。"""
-    run.font.name = en_font
+    target_en = cn_font if force_east_asia else en_font
+    run.font.name = target_en
     run.font.size = Pt(size_pt)
     run.bold = bold
     if superscript:
@@ -34,10 +36,12 @@ def set_run_font(
     if rFonts is None:
         rFonts = OxmlElement("w:rFonts")
         rPr.insert(0, rFonts)
-    rFonts.set(qn("w:ascii"), en_font)
-    rFonts.set(qn("w:hAnsi"), en_font)
-    rFonts.set(qn("w:cs"), en_font)
+    rFonts.set(qn("w:ascii"), target_en)
+    rFonts.set(qn("w:hAnsi"), target_en)
+    rFonts.set(qn("w:cs"), target_en)
     rFonts.set(qn("w:eastAsia"), cn_font)
+    if force_east_asia:
+        rFonts.set(qn("w:hint"), "eastAsia")
 
 
 def init_zero_spacing(p, line_spacing: float = 1.5) -> None:
@@ -119,24 +123,23 @@ def add_formatted_runs(
         if not content:
             continue
 
-        if enable_superscript_citations:
-            parts = re.split(r"(\[\d+\])", content)
-            for part in parts:
-                if not part:
-                    continue
-                is_sup = bool(re.fullmatch(r"\[\d+\]", part))
-                run = paragraph.add_run(part)
-                set_run_font(
-                    run,
-                    cn_font=cn_font,
-                    en_font=en_font,
-                    size_pt=size_pt,
-                    bold=is_bold,
-                    superscript=is_sup,
-                )
-        else:
-            run = paragraph.add_run(content)
-            set_run_font(run, cn_font=cn_font, en_font=en_font, size_pt=size_pt, bold=is_bold)
+        # 拆出中文共享标点（“ ” ‘ ’ — …）单独强制走 eastAsia 中文字体，避免被 Times New Roman 渲染成窄西文引号
+        tokens = re.split(r"([“”‘’—…]+|\[\d+\])", content) if enable_superscript_citations else re.split(r"([“”‘’—…]+)", content)
+        for token in tokens:
+            if not token:
+                continue
+            is_sup = bool(enable_superscript_citations and re.fullmatch(r"\[\d+\]", token))
+            is_cn_punct = bool(re.fullmatch(r"[“”‘’—…]+", token))
+            run = paragraph.add_run(token)
+            set_run_font(
+                run,
+                cn_font=cn_font,
+                en_font=en_font,
+                size_pt=size_pt,
+                bold=is_bold,
+                superscript=is_sup,
+                force_east_asia=is_cn_punct,
+            )
 
 
 def set_full_black_table_borders(table) -> None:
