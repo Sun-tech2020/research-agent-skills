@@ -1,7 +1,7 @@
 {
-  "skill_name": "4.2 Format_Standard",
-  "version": "3.3.0",
-  "description": "报告格式校准工具（规范参考文献与防堆叠原子引注版）",
+  "skill_name": "4.3 Format_Standard",
+  "version": "3.4.0",
+  "description": "报告终极格式校准工具（规范参考文献与防堆叠原子引注版）【v3.4.0 修订：顺延编号为 4.3，在 4.2 语态精修完成后作为最后一道关口锁死排版格式】",
   "formatting_rules": {
     "structure_alignment": {
       "title": "顶部空一行，居中排布，下方空一行接摘要。",

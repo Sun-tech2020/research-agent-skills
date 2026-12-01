@@ -1,9 +1,10 @@
 {
   "skill_name": "4.1 Academic_Paper_Generator",
-  "version": "5.13.0",
-  "description": "科研/智库研究报告多源数据内容全自动总装、字数精控与学术话语清洗通用流水线技能（解耦版）【v5.13.0 修订：装配引注原子排他性护栏，严禁句末堆叠连缀引注，彻底杜绝方法与文献张冠李戴】",
+  "version": "5.14.0",
+  "description": "科研/智库研究报告多源数据内容全自动总装、字数精控与学术话语清洗通用流水线技能（解耦版）【v5.14.0 修订：联动挂载 4.2 语态本土化精修引擎与 4.3 终极格式校准】",
   "dependencies": [
-    "4.2 Format_Standard.skill"
+    "4.2 Academic_Style_Polisher.skill",
+    "4.3 Format_Standard.skill"
   ],
   "dynamic_variables_required": {
     "research_topic": "运行时注入的研究主题，由大流水线动态赋能（如：基差与泡沫）",
@@ -70,7 +71,7 @@
   "execution_pipeline": {
     "step_1": "【Stage 1: 正文骨架全要素合成】动态拼接 {{root_path}} 路径。首先屏蔽‘摘要与关键词’模块。严格按照各章节的字数预算、来源逻辑以及 academic_tone_protocols 的学术清洗协议，完全组装出由题目、引言、一、二、三、四章及参考文献构成的论文核心骨架全文本。",
     "step_2": "【Stage 2: 全文逆向提炼摘要】将 step_1 已经生成的论文骨架全文本整体作为输入流喂给 Agent。Agent 深度通读全文后，严格根据‘摘要与关键词’的刚性字数限制（250-300字），提炼出饱含核心实证真实数据的脱水摘要与关键词，并物理逆向插入、缝合至主标题下方、引言模块上方。",
-    "step_3": "【Stage 3: 格式洗牌与终极输出】将缝合摘要后的论文全文整体作为流输入，立刻自动、物理联动运行 dependencies 中挂载的 Format_Standard.skill 技能，一键完成一二级标题序号校准、首个图表‘下同’去噪、以及文末参考文献向极简 [J] 格式的终极洗牌。全面净化元语境痕迹，最终将完美格式排版后的总装文本，覆盖写入到指定的目标 output_path 路径下。"
+    "step_3": "【Stage 3: 语态去噪精修与终极格式洗牌】将缝合摘要后的论文全文整体作为流输入，依次联动运行 dependencies 中挂载的 4.2 Academic_Style_Polisher.skill（去除翻译腔、绝对词与多余修饰语）与 4.3 Format_Standard.skill（一键完成一二级标题序号校准、首个图表‘下同’去噪、以及文末参考文献向极简 [J] 格式的终极洗牌）。全面净化元语境痕迹，最终将完美格式排版后的总装文本，覆盖写入到指定的目标 output_path 路径下。"
   },
   "guardrails": {
     "latex_render": "严格禁止 ```latex 代码块。独立公式用 $$\\dots$$，行内变量用 $ \\dots $。",

@@ -1,7 +1,7 @@
 {
   "skill_name": "Research_Pipeline_Matrix_Engine",
-  "version": "1.9.0",
-  "description": "科研全自动流水线超级中央编排引擎。支持数据完整性自适应路径路由、递归数据文件物理预检、_local_inbox 优先吸收与 Tier B 就地升级通道、Tier A/B 解耦双阈值门关、3.2.5 实证代码执行硬核闭环与生产区全面闭环的端到端自适应科研流水线。【v1.9.0 修订：全面集成 Tier A/B 解耦双阈值门关防空壳放行机制；支持 inbox 补投就地升级语料联动流转】",
+  "version": "1.10.0",
+  "description": "科研全自动流水线超级中央编排引擎。支持数据完整性自适应路径路由、递归数据文件物理预检、_local_inbox 优先吸收与 Tier B 就地升级通道、Tier A/B 解耦双阈值门关、3.2.5 实证代码执行硬核闭环与生产区全面闭环的端到端自适应科研流水线。【v1.10.0 修订：第四步升级为 4.1 总装 -> 4.2 语态去翻译腔精修 -> 4.3 终极格式校准三段式闭环】",
   "activation_protocol": {
     "command_trigger_pattern": "调用 Research_Pipeline_Matrix_Engine.skill，开始课题：{research_topic}的分析，论文成果路径存储到：{root_path}，原始数据源路径指定为：{data_source_path}，实证代码与图片生产区指定为：{code_and_images_path}，Unpaywall邮箱指定为：{unpaywall_email}",
     "initialization_action": "当接收到上述指令时，Agent 必须立刻物理拦截（Intercept）执行流，严禁直接生成 any 文档。Agent 必须首先向用户抛出数据完整性问询，明确数据就位状态后方可激活对应的执行分支。"
@@ -24,7 +24,8 @@
     "step_3_2": "3.2 Empirical_Modeler.skill",
     "step_3_3": "3.3 Empirical_Result_Synthesizer.skill",
     "step_4_1": "4.1 Academic_Paper_Generator.skill",
-    "step_4_2": "4.2 Format_Standard.skill"
+    "step_4_2": "4.2 Academic_Style_Polisher.skill",
+    "step_4_3": "4.3 Format_Standard.skill"
   },
   "interactive_regime_routing_protocol": {
     "pre_initialization_check": "在抛出问询前，Agent 必须首先物理核查目标目录。若目录不存在则自动创建；若用户选择 [A]（有完整数据），Agent 必须递归核查当前指定的具体 {{code_and_images_path}} 目录下是否存在至少一个实体数据文件（匹配 *.csv, *.xlsx, *.parquet, *.dta, *.feather）。若未匹配到任何数据文件，即使目录结构存在，也必须立即提示用户：‘🛑 未在 {{code_and_images_path}} 中检测到任何数据文件，请先将数据放入该目录再启动 [A] 分支’，严禁空数据推进。",
@@ -128,19 +129,20 @@
         "io_protocol": "深度读取并解析 {{code_and_images_path}}/{{research_topic_en}}_Empirical.ipynb 运行后产生的真实回归统计矩阵。激活断言后，将生成的标准 Markdown 三线表和特征图片完全在模型数据生产区（{{code_and_images_path}}）内实现闭环沉淀。",
         "output_path": "{{root_path}}/第3步：实证分析/模型结果.md",
         "next_step_gate": {
-          "next_step": "4.1 & 4.2 终极收官总装与格式洗牌",
-          "query_template": "3.3 【模型结果.md】已生成，是否开始生成 4.1【论文全文.md】进行终极装配与洗牌？",
+          "next_step": "4.1 & 4.2 & 4.3 终极收官总装、语态精修与格式洗牌",
+          "query_template": "3.3 【模型结果.md】已生成，是否开始生成 4.1【论文全文.md】并进行去翻译腔精修与终极格式洗牌？",
           "suspend_guide": "当3.3 【模型结果.md】完善后，请明示：开始生成 4.1【论文全文.md】"
         }
       }
     },
     "第四步：写成论文（自适应模式）": {
-      "4.1 & 4.2 终极收官总装与格式洗牌": {
+      "4.1 & 4.2 & 4.3 终极收官总装、语态精修与格式洗牌": {
         "call_skill": [
           "4.1 Academic_Paper_Generator",
-          "4.2 Format_Standard"
+          "4.2 Academic_Style_Polisher",
+          "4.3 Format_Standard"
         ],
-        "io_protocol": "全面接入 {{root_path}} 下的综述资产、以及完全沉淀在 {{code_and_images_path}} 模型数据文件夹下的全套建模.md与模型结果.md。拼装并执行 4.2 郑商所格式洗牌。",
+        "io_protocol": "全面接入 {{root_path}} 下的综述资产、以及完全沉淀在 {{code_and_images_path}} 模型数据文件夹下的全套建模.md与模型结果.md。先由 4.1 完成总装，再经 4.2 去除翻译腔、绝对词与多余修饰语，最后执行 4.3 终极格式洗牌锁死规范。",
         "output_path": "{{root_path}}/第4步：写成论文/论文全文.md"
       }
     }
