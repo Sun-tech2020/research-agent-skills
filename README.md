@@ -19,9 +19,8 @@
 | | `3.3 Empirical_Result_Synthesizer.skill` | 高维度实证结果自动化解读、三线表规范生成与经济学因果归因。 |
 | **Stage 4: 学术论文全真生成** | `4.1 Academic_Paper_Generator.skill` | **(v5.14.0)** 顶级同行评议规范正文生成，强制图表三线表、零幻视公式与严格的一对一引用校验。 |
 | | `4.2 Academic_Style_Polisher.skill` | **(v1.0.0)** 学术语态本土化与去噪精修，清除英文翻译腔、多余修饰副词与绝对化断言词。 |
-| | `4.3 Format_Standard.skill` | **(v3.4.0)** 期刊排版格式、行内引用语法与交叉标引终极强制约束。 |
-| | `4.4 Docx_Publisher.skill` | **(v1.0.0)** 公文级 Word (.docx) 终稿自动编译出版与定向归档（配套 `md_to_docx.py`）。 |
-| **总控中枢** | `Research_Pipeline_Matrix_Engine.skill` | **(v1.11.0)** 端到端全流程调度引擎，串联流水线各阶段的输入输出流。 |
+| | `4.3 Format_Standard.skill` | **(v4.0.0)** 郑商所官方排版格式终极校准 + 一键编译导出公文级 Word (`.docx`) 终稿（配套 `md_to_docx.py`）。 |
+| **总控中枢** | `Research_Pipeline_Matrix_Engine.skill` | **(v1.12.0)** 端到端全流程调度引擎，串联流水线各阶段的输入输出流。 |
 
 ---
 

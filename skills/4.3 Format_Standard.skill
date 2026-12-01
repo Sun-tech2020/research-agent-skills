@@ -1,36 +1,48 @@
 {
   "skill_name": "4.3 Format_Standard",
-  "version": "3.4.0",
-  "description": "报告终极格式校准工具（规范参考文献与防堆叠原子引注版）【v3.4.0 修订：顺延编号为 4.3，在 4.2 语态精修完成后作为最后一道关口锁死排版格式】",
+  "version": "4.0.0",
+  "description": "报告终极格式校准与公文级 Word (.docx) 出版一体化工具（基于《郑州商品交易所期货及衍生品研究所有限公司研究报告撰写及版面格式规定》）【v4.0.0 修订：正式合并原 4.4 Docx_Publisher 物理渲染引擎，实现“Markdown 格式校准 + 官方标准 Word 终稿导出归档”单技能闭环】",
+  "dependencies": [
+    "md_to_docx.py"
+  ],
   "formatting_rules": {
+    "page_setup": "A4 (210mm x 297mm)，上下页边距 25.4mm，左右页边距 31.8mm；页码统一采用页面底端普通数字居中。",
     "structure_alignment": {
-      "title": "顶部空一行，居中排布，下方空一行接摘要。",
-      "abstract_prefix": "必须以 **摘  要：** 开头（加粗，中间空两格，全角冒号）。",
-      "keywords_prefix": "必须以 **关键词：** 开头（加粗，全角冒号），词间空两格，下方空一行接正文。"
+      "title": "顶部空一行，2号（22pt）方正小标宋简体居中排布，固定行距 35 磅，下方空一行接摘要。",
+      "abstract": "“摘  要：”两字中间空两格，3号（16pt）楷体加粗；摘要正文 3号楷体，1.5倍行距，首行缩进2字符，下方空一行接关键词。",
+      "keywords": "“关键词：”3号（16pt）楷体加粗，关键词正文 3号楷体，词间空两格，1.5倍行距，下方空一行接正文。"
     },
     "heading_hierarchy": {
-      "level_1": "一、 (加粗独立行)",
-      "level_2": "（一） (独立行)",
-      "level_3": "1. [空格] (阿拉伯数字后接点和空格)"
+      "level_1": "一、 （3号黑体，左空二字，1.5倍行距）",
+      "level_2": "（一） （3号楷体，左空二字，1.5倍行距）",
+      "level_3_and_4": "1. [空格] / （1） （3号仿宋，左空二字，1.5倍行距）"
     },
+    "body_text": "正文使用 3号（16pt）仿宋，英文与数字使用 Times New Roman，1.5倍行距，首行缩进2字符；文内引注序号 [1] 标于正文右上角（上标）。",
     "data_source_rule": {
       "first_occurrence": "仅在全文第一个出现的图表（表1）下方，左对齐标注：【数据来源：郑商所研究所，下同】",
       "subsequent_occurrence": "后续所有表格和图形下方，一律不进行任何数据来源的标注，直接忽略该行。"
     },
     "table_and_figure": {
-      "table_caption": "表体上方居中，格式为 **表1 XXXX**，单位另起一行 HTML 居右。",
-      "figure_caption": "图片正下方居中，格式为 **图1 XXXX**。",
-      "notes_style": "位于图表下方左对齐。多条附注格式为：注：1. XXXX（点后空一格，末尾无标点）。"
+      "table_caption": "表体上方居中，格式为 表1 XXXX，4号（14pt）仿宋加粗，1.5倍行距；单位另起一行 5号（10.5pt）仿宋居右。",
+      "table_body": "三线表格式，表头小4号（12pt）仿宋加粗，表内其他文字小4号（12pt）仿宋，西文与数字 Times New Roman。",
+      "figure_caption": "图片正下方居中，格式为 图1 XXXX，4号（14pt）仿宋加粗，1.5倍行距。",
+      "notes_style": "位于图表下方左对齐，5号（10.5pt）仿宋，单倍行距。多条附注格式为：注：1. XXXX（点后空一格，末尾无标点）。"
     },
     "references": {
-      "title": "正文核心内容下空一行，**参考文献：** 加粗左对齐，后标全角冒号；具体文献名称另起一行。",
-      "in_text_atomic_rule": "正文引注严禁多文献连缀堆叠（如严禁 [1][2][3]），必须采用单篇文献原子级锚定，紧跟作者姓名或独家结论之后。",
-      "body_style": "根据文献类型分类采用如下格式：（1）专著[M]、论文集[C]、学位论文[D]、报告[R]：[序号]作者.著作名[M].出版地:出版社,出版年:起止页码. （2）期刊文章：[序号]作者.文章名[J].期刊名,出版年,(期数):起止页码. （3）报纸：[序号]作者.文章名[N].报纸名,出版年-月-日.",
+      "title": "与前文空一行，**参考文献：** 黑体3号居左，后标全角冒号；具体文献另起一行。",
+      "in_text_atomic_rule": "正文引注严禁多文献连缀堆叠（如严禁 [1][2][3]），必须采用单篇文献原子级锚定，紧跟作者姓名或独家结论之后，在 Word 中呈右上角上标。",
+      "body_style": "3号（16pt）仿宋，英文/数字 Times New Roman，半角标点符号，标号与作者间无多余空格（如 `[1]Baumann...`）。",
       "punctuation": "中文使用3号仿宋字体，英文、数字使用Times New Roman字体，均使用半角标点符号。"
     }
   },
+  "docx_export_protocol": {
+    "script": "python3 md_to_docx.py \"<input_md_path>\" \"<output_docx_path>\"",
+    "default_output_directory": "/Users/scottsun/Desktop/工作",
+    "standalone_mode": "支持单独唤醒，将任意 Obsidian Markdown 终稿严格按上述官方版面规定直接渲染导出为 .docx 文件并归档至指定工作目录。",
+    "sandbox_awareness": "由于默认交付路径（/Users/scottsun/Desktop/工作）位于工作区沙盒之外，执行导出命令时若受限需按规范请求权限，确保文件真实落盘。"
+  },
   "guardrails": {
     "latex_render": "严格禁止 ```latex 代码块。独立公式用 $$\\dots$$，行内变量用 $ \\dots $。",
-    "content_integrity": "严禁删减或压缩正文 5000-5500 字的核心学术论证内容。"
+    "content_integrity": "严禁删减或压缩正文核心学术论证内容与实证数据。"
   }
 }
