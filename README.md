@@ -14,13 +14,14 @@
 | | `1.2 Blueprint_to_Theoretical_Constraint.skill` | 将宏观研究蓝图映射为微观理论假设与数学/经济学硬约束。 |
 | **Stage 2: 文献工程与全景综述** | `2.1 Literature_Capturer.skill` | 跨数据源自动化抓取高权威论文原文、生成高保真下载存证清单。 |
 | | `2.2 Reviewer_Blueprint.skill` | 顶级期刊审稿人视角的文献评价蓝图与批判性分析。 |
-| | `2.3 Literature_Review_Synthesizer.skill` | **(v5.3.0)** 严格执行原子单引协议（Atomic Single Citation Protocol），杜绝引用混淆堆叠，结构化生成全景文献综述。 |
+| | `2.3 Literature_Review_Synthesizer.skill` | **(v5.3.2)** 严格执行原子单引协议（Atomic Single Citation Protocol），杜绝引用混淆堆叠，结构化生成全景文献综述并同步洗牌译文序号。 |
+| | `2.4 Literature_Translator.skill` | **(v1.1.2)** 按需原排版纯中文 PDF 精译（`pdf2zh`）+ Obsidian Canvas 树状白板拆解双轨专家（[详见 2.4 专属指南](./research-agent-skills/2.4_Literature_Translator_README.md)）。 |
 | **Stage 3: 实证建模与机制检验** | `3.2 Empirical_Modeler.skill` | 计量与数学建模方案构建（GSADF时变泡沫检验、LPPL临界崩溃相变、SVAR供求结构分解等）。 |
 | | `3.3 Empirical_Result_Synthesizer.skill` | 高维度实证结果自动化解读、三线表规范生成与经济学因果归因。 |
 | **Stage 4: 学术论文全真生成** | `4.1 Academic_Paper_Generator.skill` | **(v5.14.0)** 顶级同行评议规范正文生成，强制图表三线表、零幻视公式与严格的一对一引用校验。 |
 | | `4.2 Academic_Style_Polisher.skill` | **(v1.0.0)** 学术语态本土化与去噪精修，清除英文翻译腔、多余修饰副词与绝对化断言词。 |
 | | `4.3 Format_Standard.skill` | **(v4.0.0)** 郑商所官方排版格式终极校准 + 一键编译导出公文级 Word (`.docx`) 终稿（配套 `md_to_docx.py`）。 |
-| **总控中枢** | `Research_Pipeline_Matrix_Engine.skill` | **(v1.12.0)** 端到端全流程调度引擎，串联流水线各阶段的输入输出流。 |
+| **总控中枢** | `Research_Pipeline_Matrix_Engine.skill` | **(v1.14.1)** 端到端全流程调度引擎，串联流水线各阶段的输入输出流（含 `2.4` 按需精译拆解节点）。 |
 
 ---
 
