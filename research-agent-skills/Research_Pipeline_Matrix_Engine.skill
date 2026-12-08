@@ -1,6 +1,6 @@
 {
   "skill_name": "Research_Pipeline_Matrix_Engine",
-  "version": "1.14.0",
+  "version": "1.14.1",
   "description": "科研全自动流水线超级中央编排引擎。支持数据完整性自适应路径路由、递归数据文件物理预检、_local_inbox 优先吸收与 Tier B 就地升级通道、Tier A/B 解耦双阈值门关、2.4 按需纯中文 PDF 精译与 Canvas 树状拆解双轨存档、3.2.5 实证代码执行硬核闭环与生产区全面闭环的端到端自适应科研流水线。【v1.14.0 修订：2.4 升级为纯中文 PDF + Obsidian Canvas 树状拆解双轨产出】",
   "activation_protocol": {
     "command_trigger_pattern": "调用 Research_Pipeline_Matrix_Engine.skill，开始课题：{research_topic}的分析，论文成果路径存储到：{root_path}，原始数据源路径指定为：{data_source_path}，实证代码与图片生产区指定为：{code_and_images_path}，Unpaywall邮箱指定为：{unpaywall_email}",
@@ -99,9 +99,9 @@
       },
       "2.4 按需文献纯中文 PDF 精译与 Canvas 树状拆解（可选节点）": {
         "call_skill": "2.4 Literature_Translator",
-        "io_protocol": "【按需触发，不阻塞主流程】：仅当用户明确点名指定文献编号或名称时激活，双轨产出：（1）调用 pdf2zh 保留原版排版将英文 PDF 转为纯中文版（*-mono.pdf）存入 中文译文/ 并清理 *-dual.pdf；（2）生成仿 Ponder 交互式 Obsidian 树状拆解白板（.canvas）存入 论文拆解/。原版英文 PDF 保持无损。",
+        "io_protocol": "【按需触发，不阻塞主流程】：仅当用户明确点名指定文献编号或名称时激活，双轨产出统一存放于 论文拆解/ 目录：（1）调用 pdf2zh 保留原版排版将英文 PDF 转为纯中文版（*-mono.pdf）并清理 *-dual.pdf；（2）生成仿 Ponder 交互式 Obsidian 树状拆解白板（.canvas）。原版英文 PDF 保持无损。",
         "output_path": [
-          "{{root_path}}/第2步：参考文献/中文译文/[序号] 原标题-mono.pdf",
+          "{{root_path}}/第2步：参考文献/论文拆解/[序号] 原标题-mono.pdf",
           "{{root_path}}/第2步：参考文献/论文拆解/[序号] 中文短标题（树状拆解）.canvas"
         ]
       }

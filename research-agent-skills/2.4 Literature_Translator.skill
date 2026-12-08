@@ -1,7 +1,7 @@
 {
   "skill_name": "2.4 Literature_Translator",
-  "version": "1.1.0",
-  "description": "科研流水线步骤 2.4（按需原排版纯中文 PDF 精译 + Obsidian Canvas 树状白板拆解双轨专家）：基于 pdf2zh 在保留原版图表、三线表与公式的前提下生成纯中文 PDF（自动清理双语版），并同步提取原版 PDF 无损内容在 Obsidian 中生成仿 Ponder 交互式树状拆解白板（.canvas），左侧直连中文 PDF、右侧五色多级展开逻辑骨架、公式与实证数值，同步回写 manifest。【v1.1.0 修订：合并 Canvas 树状白板拆解能力，调用 2.4 即双产出纯中文 PDF 与 .canvas 树状拆解图】",
+  "version": "1.1.1",
+  "description": "科研流水线步骤 2.4（按需原排版纯中文 PDF 精译 + Obsidian Canvas 树状白板拆解双轨专家）：基于 pdf2zh 在保留原版图表、三线表与公式的前提下生成纯中文 PDF（自动清理双语版），并同步提取原版 PDF 无损内容在 Obsidian 中生成仿 Ponder 交互式树状拆解白板（.canvas），统一存放于 论文拆解/ 目录，左侧直连中文 PDF、右侧五色多级展开逻辑骨架、公式与实证数值，同步回写 manifest。【v1.1.1 修订：将纯中文 PDF 与 Canvas 白板统一归并存放于 论文拆解/ 目录，方便同目录集中对照阅读】",
   "dependencies": [
     "pdf2zh",
     "pymupdf"
@@ -13,7 +13,7 @@
   "static_slots": {
     "input_manifest_path": "{{root_path}}/第2步：参考文献/download_manifest.json",
     "pdf_directory": "{{root_path}}/第2步：参考文献/",
-    "output_translated_directory": "{{root_path}}/第2步：参考文献/中文译文/",
+    "output_translated_directory": "{{root_path}}/第2步：参考文献/论文拆解/",
     "output_canvas_directory": "{{root_path}}/第2步：参考文献/论文拆解/"
   },
   "execution_rules": {
@@ -22,7 +22,7 @@
       "rule": "🛑【按需触发原则】：本步骤仅针对用户明确点名（按序号如 `[01]`、作者年份或标题）的文献执行。先通过 `input_manifest_path` 或扫描 `pdf_directory` 锁定目标物理 PDF 绝对路径；若目标在 manifest 中属于 Tier B（无本地 PDF），明确提示用户先将其投入 `_local_inbox/` 后再执行。"
     },
     "original_preservation_guardrail": {
-      "rule": "🛑【英文原文零破坏铁律】：严禁覆盖、移动或修改 `pdf_directory` 下的原版英文 PDF。后续 `2.2` 解构、`2.3` 综述写作与 `4.1` 参考文献列表必须始终以英文原版 PDF 及 `original_title` 为唯一基准。所有中文译文与拆解白板必须隔离存放于 `中文译文/` 与 `论文拆解/` 子目录。"
+      "rule": "🛑【英文原文零破坏铁律】：严禁覆盖、移动或修改 `pdf_directory` 下的原版英文 PDF。后续 `2.2` 解构、`2.3` 综述写作与 `4.1` 参考文献列表必须始终以英文原版 PDF 及 `original_title` 为唯一基准。所有纯中文译文 PDF 与拆解白板必须统一隔离存放于 `论文拆解/` 子目录。"
     },
     "track_1_pdf2zh_translation": {
       "binary_path": "/Users/scottsun/.local/bin/pdf2zh（若未找到，提示使用 `uv tool install --python 3.12 --with \"bitstring<5\" --with \"tencentcloud-sdk-python-tmt<3.1\" pdf2zh` 安装）",
@@ -40,7 +40,7 @@
       }
     },
     "manifest_sync_protocol": {
-      "rule": "若 `input_manifest_path` 存在，双轨产出完成后，将对应文献记录的 `translated_file` 更新为纯中文版相对路径（如 `中文译文/[08] ...-mono.pdf`），并将 `canvas_file` 更新为白板相对路径（如 `论文拆解/[08] ...（树状拆解）.canvas`），确保 Obsidian 索引与后续序号洗牌可双向追踪。"
+      "rule": "若 `input_manifest_path` 存在，双轨产出完成后，将对应文献记录的 `translated_file` 更新为纯中文版相对路径（如 `论文拆解/[08] ...-mono.pdf`），并将 `canvas_file` 更新为白板相对路径（如 `论文拆解/[08] ...（树状拆解）.canvas`），确保 Obsidian 索引与后续序号洗牌可双向追踪。"
     }
   },
   "output_control": {
