@@ -1,38 +1,49 @@
 {
   "skill_name": "2.4 Literature_Translator",
-  "version": "1.0.0",
-  "description": "科研流水线步骤 2.4（按需原排版纯中文 PDF 精译存档专家）：基于 pdf2zh 版面解析引擎，在完全保留原版英文 PDF 图表、三线表与数学公式排版的前提下，按用户指定篇目输出纯中文 PDF 至独立中文译文目录，自动清理双语版并同步回写 manifest。支持大模型 API 与免费 Bing 引擎自适应降级，确保写综述与参考文献始终锚定英文原文，Obsidian 阅读直接看纯中文。",
+  "version": "1.1.0",
+  "description": "科研流水线步骤 2.4（按需原排版纯中文 PDF 精译 + Obsidian Canvas 树状白板拆解双轨专家）：基于 pdf2zh 在保留原版图表、三线表与公式的前提下生成纯中文 PDF（自动清理双语版），并同步提取原版 PDF 无损内容在 Obsidian 中生成仿 Ponder 交互式树状拆解白板（.canvas），左侧直连中文 PDF、右侧五色多级展开逻辑骨架、公式与实证数值，同步回写 manifest。【v1.1.0 修订：合并 Canvas 树状白板拆解能力，调用 2.4 即双产出纯中文 PDF 与 .canvas 树状拆解图】",
   "dependencies": [
-    "pdf2zh"
+    "pdf2zh",
+    "pymupdf"
   ],
   "dynamic_variables_required": {
     "root_path": "系统运行时动态注入的项目绝对根路径",
-    "target_papers": "用户明确指定需要翻译的文献序号（如 [01]、[08]）、文件名或标题关键词；严禁未经指定擅自全量翻译浪费时间与额度"
+    "target_papers": "用户明确指定需要翻译并拆解的文献序号（如 [01]、[08]）、文件名或标题关键词；严禁未经指定擅自全量翻译浪费时间与额度"
   },
   "static_slots": {
     "input_manifest_path": "{{root_path}}/第2步：参考文献/download_manifest.json",
     "pdf_directory": "{{root_path}}/第2步：参考文献/",
-    "output_translated_directory": "{{root_path}}/第2步：参考文献/中文译文/"
+    "output_translated_directory": "{{root_path}}/第2步：参考文献/中文译文/",
+    "output_canvas_directory": "{{root_path}}/第2步：参考文献/论文拆解/"
   },
   "execution_rules": {
-    "role_positioning": "你目前正处于学术流水线的按需文献精译存档节点。你的职责是精准定位用户点名的英文原版 PDF，调用本地 pdf2zh 引擎生成保留原版图表公式排版的纯中文 PDF，同时确保原英文 PDF 与英文参考文献体系丝毫无损。",
+    "role_positioning": "你目前正处于学术流水线的按需文献精译与树状拆解节点。你的职责是针对用户点名的英文原版 PDF，同步产出：（1）保留原版图表公式排版的纯中文 PDF；（2）可直接用于 Obsidian 深度阅读的仿 Ponder 交互式树状拆解白板（.canvas），同时确保原英文 PDF 与英文参考文献体系丝毫无损。",
     "on_demand_selection_protocol": {
-      "rule": "🛑【按需触发原则】：本步骤仅针对用户明确点名（按序号如 `[01]`、作者年份或标题）的文献执行翻译。先通过 `input_manifest_path` 或扫描 `pdf_directory` 锁定目标物理 PDF 绝对路径；若目标在 manifest 中属于 Tier B（无本地 PDF），明确提示用户先将其投入 `_local_inbox/` 后再翻译。"
+      "rule": "🛑【按需触发原则】：本步骤仅针对用户明确点名（按序号如 `[01]`、作者年份或标题）的文献执行。先通过 `input_manifest_path` 或扫描 `pdf_directory` 锁定目标物理 PDF 绝对路径；若目标在 manifest 中属于 Tier B（无本地 PDF），明确提示用户先将其投入 `_local_inbox/` 后再执行。"
     },
     "original_preservation_guardrail": {
-      "rule": "🛑【英文原文零破坏铁律】：严禁覆盖、移动或修改 `pdf_directory` 下的原版英文 PDF。后续 `2.2` 解构、`2.3` 综述写作与 `4.1` 参考文献列表必须始终以英文原版 PDF 及 `original_title` 为唯一基准。所有中文译文必须隔离存放于 `output_translated_directory`（`中文译文/`）。"
+      "rule": "🛑【英文原文零破坏铁律】：严禁覆盖、移动或修改 `pdf_directory` 下的原版英文 PDF。后续 `2.2` 解构、`2.3` 综述写作与 `4.1` 参考文献列表必须始终以英文原版 PDF 及 `original_title` 为唯一基准。所有中文译文与拆解白板必须隔离存放于 `中文译文/` 与 `论文拆解/` 子目录。"
     },
-    "pdf2zh_execution_protocol": {
+    "track_1_pdf2zh_translation": {
       "binary_path": "/Users/scottsun/.local/bin/pdf2zh（若未找到，提示使用 `uv tool install --python 3.12 --with \"bitstring<5\" --with \"tencentcloud-sdk-python-tmt<3.1\" pdf2zh` 安装）",
       "engine_fallback_policy": "优先读取工作区 `.env` 中的有效大模型 API（如 `OPENAI_API_KEY` + `OPENAI_API_BASE` + `FAST_LLM`）；若未配置 API Key、触发 401 鉴权失败或超时报错，必须自动平滑降级为内置免费免 Key 的 `-s bing` 引擎执行翻译，并在终端打印 `[INFO] 翻译引擎已切换为 Bing 免费模式`。",
       "command_template": "pdf2zh \"<input_pdf_path>\" -li en -lo zh -s <service> -o \"{{output_translated_directory}}\" -t 4",
       "mono_only_cleanup": "🛑【仅保留纯中文版】：`pdf2zh` 默认同时输出 `*-mono.pdf`（纯中文版）与 `*-dual.pdf`（双语对照版）。每次转换完成后，脚本必须校验 `*-mono.pdf` 存在且以 `b'%PDF'` 开头，随后【自动删除 `*-dual.pdf`】，仅保留纯中文版 `*-mono.pdf`。"
     },
+    "track_2_canvas_tree_deconstruction": {
+      "source_reading_rule": "使用 PyMuPDF (`fitz`) 读取原版英文 PDF 的无损结构文本（避免中文重排 PDF 可能出现的多栏抽取乱序或公式映射误差），提取真实章节脉络、核心公式、样本数据、实证表格数值与页码，然后全部用精炼、准确的中文撰写树状拆解卡片。",
+      "anti_hallucination_lock": "🛑【数据与公式保真铁律】：白板卡片中出现的所有核心方程、模型名称、对比基准、样本区间以及实证指标（如 LogLik、AIC、RMSE、系数显著性）必须 100% 源自 PDF 原文，严禁脑补或编造原文不存在的结论与数值。",
+      "canvas_layout_protocol": {
+        "output_filename": "{{output_canvas_directory}}/[序号] 中文短标题（树状拆解）.canvas",
+        "structure": "生成合法的 Obsidian Canvas JSON（含 `nodes` 与 `edges` 数组），采用从左向右展开的三层树状结构：\n1. **左侧 PDF 挂载节点**（`type: \"file\"`）：直接指向对应的纯中文 `-mono.pdf`（若路径在 Obsidian Vault 内，使用相对于 Vault 根目录的路径），方便在白板旁直接对照阅读；\n2. **根节点**（`color: \"6\"` 紫色）：论文标题、作者年份与一句话核心命题；\n3. **五大一级分支**（按色标区分）：\n   - `color: \"1\"`（红）：1. 研究动机与文献痛点（标注页码）\n   - `color: \"2\"`（橙）：2. 理论框架与模型设定（含核心变量与 LaTeX 公式）\n   - `color: \"3\"`（黄）：3. 数据样本、识别策略与数值/校准方法\n   - `color: \"4\"`（绿）：4. 核心实证结果与基准对比（必须带真实数据）\n   - `color: \"5\"`（蓝）：5. 边际贡献、局限性与对当前课题的启发\n4. **二级叶子节点**：挂载于对应一级分支右侧，展开细节、公式与具体实证表格对比，节点坐标（`x`, `y`, `width`, `height`）严禁重叠遮挡。",
+        "json_validation": "写入 `.canvas` 后必须用 `json.load()` 校验语法有效性，确保 Obsidian 可正常渲染打开。"
+      }
+    },
     "manifest_sync_protocol": {
-      "rule": "若 `input_manifest_path` 存在，翻译完成并清理后，将对应文献记录的 `translated_file` 字段更新为纯中文版文件名（如 `中文译文/[08] ...-mono.pdf`），确保 Obsidian 索引与后续序号洗牌可双向追踪。"
+      "rule": "若 `input_manifest_path` 存在，双轨产出完成后，将对应文献记录的 `translated_file` 更新为纯中文版相对路径（如 `中文译文/[08] ...-mono.pdf`），并将 `canvas_file` 更新为白板相对路径（如 `论文拆解/[08] ...（树状拆解）.canvas`），确保 Obsidian 索引与后续序号洗牌可双向追踪。"
     }
   },
   "output_control": {
-    "terminal_feedback": "翻译完成后，在终端直接输出已生成的纯中文 PDF 绝对路径、页数与文件大小（如：`✅ 已生成纯中文译文：[08] ...-mono.pdf（17 页 | 888 KB）`），严禁多余解释。"
+    "terminal_feedback": "任务完成后，在终端直接输出双轨产出的绝对路径、页数与文件大小（如：`✅ 已生成纯中文 PDF：...-mono.pdf（17 页 | 888 KB）` 与 `✅ 已生成树状拆解白板：...（树状拆解）.canvas`），严禁多余解释。"
   }
 }

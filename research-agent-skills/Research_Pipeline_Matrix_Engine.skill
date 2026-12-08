@@ -1,7 +1,7 @@
 {
   "skill_name": "Research_Pipeline_Matrix_Engine",
-  "version": "1.13.0",
-  "description": "科研全自动流水线超级中央编排引擎。支持数据完整性自适应路径路由、递归数据文件物理预检、_local_inbox 优先吸收与 Tier B 就地升级通道、Tier A/B 解耦双阈值门关、2.4 按需纯中文 PDF 精译存档、3.2.5 实证代码执行硬核闭环与生产区全面闭环的端到端自适应科研流水线。【v1.13.0 修订：新增 2.4 Literature_Translator 按需原排版纯中文 PDF 精译节点，不阻塞主流程且同步联动 2.3 序号洗牌】",
+  "version": "1.14.0",
+  "description": "科研全自动流水线超级中央编排引擎。支持数据完整性自适应路径路由、递归数据文件物理预检、_local_inbox 优先吸收与 Tier B 就地升级通道、Tier A/B 解耦双阈值门关、2.4 按需纯中文 PDF 精译与 Canvas 树状拆解双轨存档、3.2.5 实证代码执行硬核闭环与生产区全面闭环的端到端自适应科研流水线。【v1.14.0 修订：2.4 升级为纯中文 PDF + Obsidian Canvas 树状拆解双轨产出】",
   "activation_protocol": {
     "command_trigger_pattern": "调用 Research_Pipeline_Matrix_Engine.skill，开始课题：{research_topic}的分析，论文成果路径存储到：{root_path}，原始数据源路径指定为：{data_source_path}，实证代码与图片生产区指定为：{code_and_images_path}，Unpaywall邮箱指定为：{unpaywall_email}",
     "initialization_action": "当接收到上述指令时，Agent 必须立刻物理拦截（Intercept）执行流，严禁直接生成 any 文档。Agent 必须首先向用户抛出数据完整性问询，明确数据就位状态后方可激活对应的执行分支。"
@@ -92,15 +92,18 @@
         "io_protocol": "深度适配 Tier A 核心深度评述与 Tier B 背景引注，执行文末参考文献对齐与 Tier A 本地 PDF 物理洗牌并原子同步回写 manifest。",
         "output_path": "{{root_path}}/第2步：参考文献/文献综述.md",
         "next_step_gate": {
-          "next_step": "2.4 按需文献纯中文 PDF 精译（可选）或直接进入 3.1 / 3.2 实证分析",
-          "query_template": "2.3 【文献综述.md】已生成。如需精读特定文献，可点名编号调用 2.4 生成纯中文 PDF（例如‘用 2.4 翻译 [01] 和 [08]’）；或直接回复‘是’流转至实证分析环节？",
-          "suspend_guide": "当2.3 【文献综述.md】完善后，请明示：用 2.4 翻译指定编号文献，或直接‘开始进入实证分析’"
+          "next_step": "2.4 按需文献纯中文 PDF 精译与树状拆解（可选）或直接进入 3.1 / 3.2 实证分析",
+          "query_template": "2.3 【文献综述.md】已生成。如需精读特定文献，可点名编号调用 2.4 生成纯中文 PDF 与树状拆解 Canvas（例如‘用 2.4 翻译拆解 [01] 和 [08]’）；或直接回复‘是’流转至实证分析环节？",
+          "suspend_guide": "当2.3 【文献综述.md】完善后，请明示：用 2.4 翻译拆解指定编号文献，或直接‘开始进入实证分析’"
         }
       },
-      "2.4 按需文献纯中文 PDF 精译存档（可选节点）": {
+      "2.4 按需文献纯中文 PDF 精译与 Canvas 树状拆解（可选节点）": {
         "call_skill": "2.4 Literature_Translator",
-        "io_protocol": "【按需触发，不阻塞主流程】：仅当用户明确点名指定文献编号或名称时激活，调用 pdf2zh 保留原版排版将英文 PDF 转为纯中文版（*-mono.pdf）存入 中文译文/ 目录并清理 *-dual.pdf，原版英文 PDF 保持无损。",
-        "output_path": "{{root_path}}/第2步：参考文献/中文译文/[序号] 原标题-mono.pdf"
+        "io_protocol": "【按需触发，不阻塞主流程】：仅当用户明确点名指定文献编号或名称时激活，双轨产出：（1）调用 pdf2zh 保留原版排版将英文 PDF 转为纯中文版（*-mono.pdf）存入 中文译文/ 并清理 *-dual.pdf；（2）生成仿 Ponder 交互式 Obsidian 树状拆解白板（.canvas）存入 论文拆解/。原版英文 PDF 保持无损。",
+        "output_path": [
+          "{{root_path}}/第2步：参考文献/中文译文/[序号] 原标题-mono.pdf",
+          "{{root_path}}/第2步：参考文献/论文拆解/[序号] 中文短标题（树状拆解）.canvas"
+        ]
       }
     },
     "第三步：实证分析": {
