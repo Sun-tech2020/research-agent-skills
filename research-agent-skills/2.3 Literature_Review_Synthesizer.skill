@@ -1,6 +1,6 @@
 {
   "skill_name": "2.3 Literature_Review_Synthesizer",
-  "version": "5.3.0",
+  "version": "5.3.1",
   "description": "科研流水线步骤 2.3：文献综述多源数据资产总装与 PDF 级联洗牌元引擎。联动最高法典理论图纸，深度适配 Tier A/B 分层语料与 Tier A 内部期刊学术权重分级，实现变量称谓逐字死锁、盲区因果柔性硬对接，并跨系统执行 Tier A 本地原始文献 PDF 资产的逆向序号级联更名与 manifest 原子同步回写。【v5.3.0 修订：强制部署防堆叠原子引注铁律，严禁句末多文献打包堆缀[1][2][3]，强制就近单点锚定与方法排他性校验，根除张冠李戴硬伤】",
   "dependencies": [],
   "dynamic_variables_required": {
@@ -44,7 +44,7 @@
   },
   "c9_pdf_rename_protocol": {
     "action_directive": "当《文献综述.md》底部的【参考文献】列表严格按照正文引注先后顺序（`[序号]作者.文章名[J],出版年。`）生成完毕后，必须立刻启动本地物理文件洗牌与 manifest 原子同步更新程序：",
-    "rules": "1. 逐条读取最终生成的【参考文献】引注序号（从 [01] 递增）与文章英文名；\n2. 以文章英文标题（original_title）或稳定 id 为锚点，在 input_manifest_file 中定位原始记录；\n3. 🛑【分层洗牌规则】：若该记录 `tier == 'A'`，在 pdf_directory 下找到当前的实际 PDF 文件，执行物理重命名为：`[新序号] 真实英文标题全称.pdf`；若 `tier == 'B'`（无物理文件），跳过文件磁盘重命名动作；\n4. 🛑【原子同步回写硬核锁】：重命名完成时，脚本必须立即同步原子回写更新 input_manifest_file 中对应记录的 `file_name` 字段（Tier A 更新为新文件名，Tier B 保持不变）。确保磁盘文件名称与 manifest 记录永远绝对严格对齐，彻底杜绝下游或重跑时因名称不匹配报错。"
+    "rules": "1. 逐条读取最终生成的【参考文献】引注序号（从 [01] 递增）与文章英文名；\n2. 以文章英文标题（original_title）或稳定 id 为锚点，在 input_manifest_file 中定位原始记录；\n3. 🛑【分层洗牌规则】：若该记录 `tier == 'A'`，在 pdf_directory 下找到当前的实际 PDF 文件，执行物理重命名为：`[新序号] 真实英文标题全称.pdf`；若 `中文译文/` 子目录下存在该文献对应的纯中文 PDF（由 2.4 生成），必须同步更新其序号前缀并记录至 `translated_file`；若 `tier == 'B'`（无物理文件），跳过文件磁盘重命名动作；\n4. 🛑【原子同步回写硬核锁】：重命名完成时，脚本必须立即同步原子回写更新 input_manifest_file 中对应记录的 `file_name` 字段（以及若存在的 `translated_file` 字段）。确保磁盘文件名称与 manifest 记录永远绝对严格对齐，彻底杜绝下游或重跑时因名称不匹配报错。"
   },
   "execution_pipeline": {
     "step_1": "【实时变量拼接】在运行时抓取外部注入的全局变量 {{root_path}} 和 {{research_topic}}，原地对 static_slots 下的所有输入、输出路径进行纯字符串物理替换拼接。",
